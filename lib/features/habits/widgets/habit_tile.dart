@@ -8,13 +8,15 @@ class HabitTile extends StatelessWidget {
     required this.habit,
     required this.isCompleted,
     required this.onComplete,
-    required this.onArchive,
+    required this.onEdit,
+    required this.onDelete,
   });
 
   final HabitModel habit;
   final bool isCompleted;
   final VoidCallback onComplete;
-  final VoidCallback onArchive;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -53,18 +55,49 @@ class HabitTile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Checkbox(value: isCompleted, onChanged: isCompleted ? null : (_) => onComplete()),
-            PopupMenuButton<String>(
+            PopupMenuButton<_HabitTileMenuAction>(
               onSelected: (value) {
-                if (value == 'archive') {
-                  onArchive();
+                switch (value) {
+                  case _HabitTileMenuAction.edit:
+                    onEdit();
+                    break;
+                  case _HabitTileMenuAction.delete:
+                    onDelete();
+                    break;
                 }
               },
-              itemBuilder: (context) => const [PopupMenuItem(value: 'archive', child: Text('Archive habit'))],
+              itemBuilder: (context) => const [
+                PopupMenuItem(
+                  value: _HabitTileMenuAction.edit,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.edit_outlined, size: 18),
+                      SizedBox(width: 12),
+                      Text('Edit'),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: _HabitTileMenuAction.delete,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.delete_outline, size: 18),
+                      SizedBox(width: 12),
+                      Text('Delete'),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ],
         ),
         onTap: isCompleted ? null : onComplete,
+        onLongPress: onEdit,
       ),
     );
   }
 }
+
+enum _HabitTileMenuAction { edit, delete }

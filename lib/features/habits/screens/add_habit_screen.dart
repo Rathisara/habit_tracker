@@ -8,7 +8,11 @@ import '../models/habit_model.dart';
 import '../providers/habit_provider.dart';
 
 class AddHabitScreen extends StatefulWidget {
-  const AddHabitScreen({super.key});
+  const AddHabitScreen({super.key, this.habit});
+
+  final HabitModel? habit;
+
+  bool get isEditMode => habit != null;
 
   @override
   State<AddHabitScreen> createState() => _AddHabitScreenState();
@@ -50,6 +54,8 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
   TimeOfDay? _selectedTime;
   bool _isSaving = false;
 
+  bool get _isEditMode => widget.isEditMode;
+
   @override
   void dispose() {
     _titleController.dispose();
@@ -57,11 +63,45 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     super.dispose();
   }
 
+  @override
+  void initState() {
+    super.initState();
+    final habit = widget.habit;
+    if (habit == null) {
+      return;
+    }
+
+    _titleController.text = habit.title;
+    _descriptionController.text = habit.description ?? '';
+    _selectedIconKey = habit.icon ?? _selectedIconKey;
+    _selectedColor = HabitModel.parseColor(habit.color, fallback: _selectedColor);
+    _selectedTime = _parseReminderTime(habit.reminderTime);
+  }
+
   Future<void> _pickReminderTime() async {
     final picked = await showTimePicker(context: context, initialTime: _selectedTime ?? TimeOfDay.now());
     if (picked != null) {
       setState(() => _selectedTime = picked);
     }
+  }
+
+  TimeOfDay? _parseReminderTime(String? reminderTime) {
+    if (reminderTime == null || reminderTime.isEmpty) {
+      return null;
+    }
+
+    final parts = reminderTime.split(':');
+    if (parts.length != 2) {
+      return null;
+    }
+
+    final hour = int.tryParse(parts[0]);
+    final minute = int.tryParse(parts[1]);
+    if (hour == null || minute == null) {
+      return null;
+    }
+
+    return TimeOfDay(hour: hour, minute: minute);
   }
 
   Future<void> _save() async {
@@ -73,13 +113,27 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     setState(() => _isSaving = true);
 
     final habitProvider = context.read<HabitProvider>();
-    await habitProvider.addHabit(
-      title: _titleController.text.trim(),
-      description: _descriptionController.text.trim().isEmpty ? null : _descriptionController.text.trim(),
-      icon: _selectedIconKey,
-      color: HabitModel.colorToHex(_selectedColor),
-      reminderTime: _selectedTime,
-    );
+    if (_isEditMode) {
+      await habitProvider.updateHabit(
+        widget.habit!.copyWith(
+          title: _titleController.text.trim(),
+          description: _descriptionController.text.trim().isEmpty ? null : _descriptionController.text.trim(),
+          icon: _selectedIconKey,
+          color: HabitModel.colorToHex(_selectedColor),
+          reminderTime: _selectedTime == null
+              ? null
+              : '${_selectedTime!.hour.toString().padLeft(2, '0')}:${_selectedTime!.minute.toString().padLeft(2, '0')}',
+        ),
+      );
+    } else {
+      await habitProvider.addHabit(
+        title: _titleController.text.trim(),
+        description: _descriptionController.text.trim().isEmpty ? null : _descriptionController.text.trim(),
+        icon: _selectedIconKey,
+        color: HabitModel.colorToHex(_selectedColor),
+        reminderTime: _selectedTime,
+      );
+    }
 
     if (!mounted) {
       return;
@@ -89,7 +143,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
 
     if (habitProvider.errorMessage == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Habit added successfully')),
+        SnackBar(content: Text(_isEditMode ? 'Habit updated successfully' : 'Habit added successfully')),
       );
       context.pop();
     } else {
@@ -103,7 +157,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Add Habit')),
+      appBar: AppBar(title: Text(_isEditMode ? 'Edit Habit' : 'Add Habit')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -179,7 +233,11 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                CustomButton(text: 'Save Habit', isLoading: _isSaving || habitProvider.isProcessing, onPressed: _save),
+                CustomButton(
+                  text: _isEditMode ? 'Update Habit' : 'Add Habit',
+                  isLoading: _isSaving || habitProvider.isProcessing,
+                  onPressed: _save,
+                ),
                 if (habitProvider.errorMessage != null) ...[
                   const SizedBox(height: 12),
                   Text(habitProvider.errorMessage!, textAlign: TextAlign.center, style: TextStyle(color: colorScheme.error)),

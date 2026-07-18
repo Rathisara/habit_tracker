@@ -112,12 +112,14 @@ class HabitProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> archiveHabit(String habitId) async {
+  Future<void> deleteHabit(String habitId) async {
     _setProcessing(true);
 
     try {
       await _repository.archiveHabit(habitId);
-      await loadHabits();
+      _habits.removeWhere((habit) => habit.id == habitId);
+      _errorMessage = null;
+      notifyListeners();
     } catch (error) {
       _errorMessage = error.toString();
       notifyListeners();
@@ -125,6 +127,8 @@ class HabitProvider extends ChangeNotifier {
       _setProcessing(false);
     }
   }
+
+  Future<void> archiveHabit(String habitId) => deleteHabit(habitId);
 
   Future<void> markHabitCompleted(String habitId) async {
     _setProcessing(true);

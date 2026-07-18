@@ -5,12 +5,39 @@ import 'package:provider/provider.dart';
 import '../../../core/router/app_router.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../../shared/widgets/loading_widget.dart';
+import '../models/habit_model.dart';
 import '../providers/habit_provider.dart';
 import '../widgets/empty_habits_widget.dart';
 import '../widgets/habit_tile.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
+
+  Future<void> _confirmDeleteHabit(BuildContext context, HabitModel habit) async {
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Delete Habit?'),
+          content: const Text('Are you sure you want to delete this habit?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldDelete == true && context.mounted) {
+      await context.read<HabitProvider>().deleteHabit(habit.id);
+    }
+  }
 
   String _greeting() {
     final hour = DateTime.now().hour;
@@ -80,7 +107,8 @@ class HomeScreen extends StatelessWidget {
                     habit: habit,
                     isCompleted: isCompleted,
                     onComplete: () => context.read<HabitProvider>().markHabitCompleted(habit.id),
-                    onArchive: () => context.read<HabitProvider>().archiveHabit(habit.id),
+                    onEdit: () => context.pushNamed(AppRoutes.addHabitName, extra: habit),
+                    onDelete: () => _confirmDeleteHabit(context, habit),
                   ),
                 );
               }),

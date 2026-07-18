@@ -4,7 +4,7 @@ import '../../../core/servies/supabase_service.dart';
 import '../models/auth_user_model.dart';
 
 class AuthRepository {
-  AuthRepository({SupabaseClient? client}) : _client = client;
+  AuthRepository({this._client});
 
   final SupabaseClient? _client;
 

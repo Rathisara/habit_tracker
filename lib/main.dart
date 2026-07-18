@@ -20,7 +20,7 @@ Future<void> main() async {
     throw StateError('Missing Supabase configuration. Set SUPABASE_URL and SUPABASE_ANON_KEY.');
   }
 
-  await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
+  await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseAnonKey);
 
   runApp(const MyApp());
 }

@@ -1,7 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-
-import '../../core/router/app_router.dart';
 import '../../features/habits/screens/home_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
 import '../../features/statistics/screens/statistics_screen.dart';
@@ -29,7 +26,7 @@ class _BottomNavShellState extends State<BottomNavShell> {
       case 1:
         return 1;
       case 2:
-        return 3;
+        return 2;
       default:
         return 0;
     }
@@ -39,7 +36,7 @@ class _BottomNavShellState extends State<BottomNavShell> {
     switch (_selectedIndex) {
       case 1:
         return 1;
-      case 3:
+      case 2:
         return 2;
       default:
         return 0;
@@ -47,14 +44,6 @@ class _BottomNavShellState extends State<BottomNavShell> {
   }
 
   void _handleDestinationSelected(int index) {
-    if (index == 2) {
-      setState(() {
-        _selectedIndex = 0;
-      });
-      context.push(AppRoutes.addHabitPath);
-      return;
-    }
-
     setState(() {
       _selectedIndex = index;
     });
@@ -84,11 +73,6 @@ class _BottomNavShellState extends State<BottomNavShell> {
             icon: Icon(Icons.bar_chart_rounded),
             selectedIcon: Icon(Icons.bar_chart_rounded),
             label: 'Statistics',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.add_circle_outline_rounded),
-            selectedIcon: Icon(Icons.add_circle_rounded),
-            label: 'Add Habit',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_rounded),

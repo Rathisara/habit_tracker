@@ -5,6 +5,7 @@ import '../../features/auth/providers/auth_provider.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
 import '../../features/auth/screens/splash_screen.dart';
+import '../../features/habits/models/habit_model.dart';
 import '../../features/habits/screens/add_habit_screen.dart';
 import '../../shared/widgets/bottom_nav_shell.dart';
 
@@ -61,7 +62,14 @@ class AppRouter {
         GoRoute(name: AppRoutes.loginName, path: AppRoutes.loginPath, builder: (context, state) => const LoginScreen()),
         GoRoute(name: AppRoutes.registerName, path: AppRoutes.registerPath, builder: (context, state) => const RegisterScreen()),
         GoRoute(name: AppRoutes.homeName, path: AppRoutes.homePath, builder: (context, state) => const BottomNavShell(initialIndex: 0)),
-        GoRoute(name: AppRoutes.addHabitName, path: AppRoutes.addHabitPath, builder: (context, state) => const AddHabitScreen()),
+        GoRoute(
+          name: AppRoutes.addHabitName,
+          path: AppRoutes.addHabitPath,
+          builder: (context, state) {
+            final habit = state.extra;
+            return AddHabitScreen(habit: habit is HabitModel ? habit : null);
+          },
+        ),
         GoRoute(name: AppRoutes.statisticsName, path: AppRoutes.statisticsPath, builder: (context, state) => const BottomNavShell(initialIndex: 1)),
         GoRoute(name: AppRoutes.profileName, path: AppRoutes.profilePath, builder: (context, state) => const BottomNavShell(initialIndex: 2)),
       ],
